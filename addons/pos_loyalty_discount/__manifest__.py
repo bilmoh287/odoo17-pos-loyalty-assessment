@@ -21,10 +21,16 @@ Custom Odoo 17 Point of Sale module implementing:
         "views/res_partner_views.xml",
         "views/pos_discount_rule_views.xml",
         "views/pos_order_views.xml",
+        "views/loyalty_dashboard_views.xml",
     ],
     "assets": {
+        "web.assets_backend": [
+            "pos_loyalty_discount/static/src/backend/**/*",
+        ],
         "point_of_sale._assets_pos": [
-            "pos_loyalty_discount/static/src/**/*",
+            "pos_loyalty_discount/static/src/js/**/*",
+            "pos_loyalty_discount/static/src/xml/**/*",
+            "pos_loyalty_discount/static/src/css/**/*",
         ],
     },
     "installable": True,

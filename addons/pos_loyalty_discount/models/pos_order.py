@@ -33,6 +33,11 @@ class PosOrder(models.Model):
         readonly=True,
         default=0,
     )
+    is_platinum_vip = fields.Boolean(
+        string="Platinum VIP Order",
+        readonly=True,
+        default=False,
+    )
 
     @api.model
     def _order_fields(self, ui_order):
@@ -117,6 +122,28 @@ class PosOrder(models.Model):
             })
             order.loyalty_points_earned = applied_delta
 
+    def _notify_platinum_kds(self):
+        """Broadcast a real-time bus notification when a Platinum customer places an order."""
+        for order in self:
+            if order.partner_id and order.partner_id.loyalty_tier == "platinum" and not order.is_platinum_vip:
+                order.is_platinum_vip = True
+                payload = {
+                    "order_id": order.id,
+                    "order_name": order.name,
+                    "partner_name": order.partner_id.name,
+                    "amount_total": order.amount_total,
+                }
+                self.env["bus.bus"]._sendone(
+                    self.env.user.partner_id,
+                    "pos_loyalty_discount/kds_platinum",
+                    payload,
+                )
+                _logger.info(
+                    "KDS Platinum VIP alert sent for order %s (customer=%s)",
+                    order.name,
+                    order.partner_id.name,
+                )
+
     @api.model
     def _process_order(self, order, draft, existing_order):
         order_id = super()._process_order(order, draft, existing_order)
@@ -124,6 +151,7 @@ class PosOrder(models.Model):
         if not draft:
             pos_order._apply_loyalty_discount()
             pos_order._apply_loyalty_points()
+            pos_order._notify_platinum_kds()
         return order_id
 
     def action_pos_order_paid(self):

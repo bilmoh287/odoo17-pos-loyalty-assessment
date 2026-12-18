@@ -215,3 +215,51 @@ class ResPartner(models.Model):
             summary["partners_updated"],
         )
         return summary
+
+    @api.model
+    def get_loyalty_dashboard_stats(self):
+        """Return aggregated loyalty program statistics for the backend dashboard."""
+        tier_counts = {key: 0 for key, _ in LOYALTY_TIER_SELECTION}
+        groups = self.read_group(
+            domain=[],
+            fields=["loyalty_tier"],
+            groupby=["loyalty_tier"],
+        )
+        for group in groups:
+            tier_key = group.get("loyalty_tier")
+            if tier_key in tier_counts:
+                tier_counts[tier_key] = group.get("loyalty_tier_count", 0)
+
+        total_points_group = self.read_group(
+            domain=[("loyalty_points", ">", 0)],
+            fields=["loyalty_points:sum"],
+            groupby=[],
+        )
+        total_points = total_points_group[0]["loyalty_points"] if total_points_group else 0
+
+        PosOrder = self.env["pos.order"]
+        discount_group = PosOrder.read_group(
+            domain=[("loyalty_discount_amount", ">", 0)],
+            fields=["loyalty_discount_amount:sum"],
+            groupby=[],
+        )
+        total_discount = round(
+            discount_group[0]["loyalty_discount_amount"] if discount_group else 0.0, 2
+        )
+        loyalty_orders_count = PosOrder.search_count([("loyalty_rule_id", "!=", False)])
+
+        top_customers = self.search_read(
+            domain=[("loyalty_points", ">", 0)],
+            fields=["name", "loyalty_points", "loyalty_tier"],
+            order="loyalty_points desc, id asc",
+            limit=5,
+        )
+
+        return {
+            "tier_counts": tier_counts,
+            "total_members": sum(tier_counts.values()),
+            "total_points": int(total_points or 0),
+            "total_discount_given": total_discount,
+            "loyalty_orders_count": loyalty_orders_count,
+            "top_customers": top_customers,
+        }

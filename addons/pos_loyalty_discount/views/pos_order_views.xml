@@ -10,6 +10,7 @@
                 <field name="loyalty_discount_percentage"/>
                 <field name="loyalty_discount_amount"/>
                 <field name="loyalty_points_earned"/>
+                <field name="is_platinum_vip"/>
             </xpath>
         </field>
     </record>

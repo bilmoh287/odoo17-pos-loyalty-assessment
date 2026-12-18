@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_loyalty_discount.LoyaltyDashboard">
+        <div class="o_action p-4 overflow-auto h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">POS Loyalty Program Statistics</h2>
+                <button class="btn btn-primary" t-on-click="loadStats">
+                    <i class="fa fa-refresh me-1"/> Refresh
+                </button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card p-3 shadow-sm">
+                        <div class="text-muted small">Total Loyalty Points</div>
+                        <div class="fs-2 fw-bold text-primary" t-esc="state.stats.total_points"/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 shadow-sm">
+                        <div class="text-muted small">Loyalty Orders</div>
+                        <div class="fs-2 fw-bold" t-esc="state.stats.loyalty_orders_count"/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 shadow-sm">
+                        <div class="text-muted small">Total Discounts Given (ETB)</div>
+                        <div class="fs-2 fw-bold text-success" t-esc="state.stats.total_discount_given"/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 shadow-sm">
+                        <div class="text-muted small">Platinum VIP Members</div>
+                        <div class="fs-2 fw-bold text-info" t-esc="state.stats.tier_counts.platinum"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="card p-3 shadow-sm">
+                        <h5 class="mb-3">Customers by Tier</h5>
+                        <table class="table table-sm mb-0">
+                            <tbody>
+                                <tr><td>Bronze</td><td class="text-end fw-bold" t-esc="state.stats.tier_counts.bronze"/></tr>
+                                <tr><td>Silver</td><td class="text-end fw-bold" t-esc="state.stats.tier_counts.silver"/></tr>
+                                <tr><td>Gold</td><td class="text-end fw-bold" t-esc="state.stats.tier_counts.gold"/></tr>
+                                <tr><td>Platinum</td><td class="text-end fw-bold" t-esc="state.stats.tier_counts.platinum"/></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="card p-3 shadow-sm">
+                        <h5 class="mb-3">Top Loyalty Customers</h5>
+                        <table class="table table-sm table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Tier</th>
+                                    <th class="text-end">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="state.stats.top_customers.length">
+                                    <t t-foreach="state.stats.top_customers" t-as="cust" t-key="cust.id">
+                                        <tr>
+                                            <td t-esc="cust.name"/>
+                                            <td class="text-capitalize" t-esc="cust.loyalty_tier"/>
+                                            <td class="text-end fw-bold" t-esc="cust.loyalty_points"/>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">
+                                            No customers with loyalty points yet.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
