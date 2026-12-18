@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_loyalty" model="ir.ui.view">
+        <field name="name">res.partner.form.loyalty</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Loyalty" name="loyalty_tab">
+                    <group>
+                        <group string="Loyalty Status">
+                            <field name="loyalty_points"/>
+                            <field name="loyalty_tier" widget="badge"
+                                   decoration-info="loyalty_tier == 'silver'"
+                                   decoration-warning="loyalty_tier == 'gold'"
+                                   decoration-success="loyalty_tier == 'platinum'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

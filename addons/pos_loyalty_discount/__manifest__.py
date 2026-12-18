@@ -14,7 +14,9 @@ Custom Odoo 17 Point of Sale module implementing:
     "author": "Zoorya ERP Assessment",
     "license": "LGPL-3",
     "depends": ["point_of_sale"],
-    "data": [],
+    "data": [
+        "views/res_partner_views.xml",
+    ],
     "assets": {
         "point_of_sale._assets_pos": [],
     },
