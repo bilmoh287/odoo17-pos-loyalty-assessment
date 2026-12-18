@@ -1,6 +1,10 @@
  # -*- coding: utf-8 -*-
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 LOYALTY_TIER_SELECTION = [
     ("bronze", "Bronze"),
@@ -122,3 +126,92 @@ class ResPartner(models.Model):
                 for rec in history_records
             ],
         }
+
+    def _adjust_loyalty_points(self, delta):
+        """Concurrency-safe point adjustment using a row-level PostgreSQL lock.
+
+        Clamps the resulting balance at 0 and returns the actual delta applied.
+        """
+        self.ensure_one()
+        delta = int(delta or 0)
+        if delta == 0:
+            return 0
+
+        self.env.cr.execute(
+            "SELECT loyalty_points FROM res_partner WHERE id = %s FOR UPDATE",
+            (self.id,),
+        )
+        row = self.env.cr.fetchone()
+        current_points = row[0] if row else 0
+        new_points = max(current_points + delta, 0)
+        applied_delta = new_points - current_points
+        if applied_delta != 0:
+            self.sudo().write({"loyalty_points": new_points})
+        return applied_delta
+
+    @api.model
+    def run_historical_loyalty_migration(self, dry_run=False):
+        """Idempotently assign initial loyalty points from historical POS orders.
+
+        Only considers orders in ('paid', 'done', 'invoiced') with amount_total > 0
+        that have not yet been recorded in pos.loyalty.history.
+        """
+        PosOrder = self.env["pos.order"]
+        History = self.env["pos.loyalty.history"]
+
+        already_migrated_order_ids = set(
+            History.search([
+                ("pos_order_id", "!=", False),
+                ("transaction_type", "in", ("order_earn", "migration")),
+            ]).mapped("pos_order_id").ids
+        )
+
+        eligible_orders = PosOrder.search([
+            ("state", "in", ("paid", "done", "invoiced")),
+            ("partner_id", "!=", False),
+            ("amount_total", ">", 0),
+            ("id", "not in", list(already_migrated_order_ids)),
+        ])
+
+        summary = {
+            "dry_run": bool(dry_run),
+            "orders_scanned": len(eligible_orders),
+            "orders_migrated": 0,
+            "total_points_awarded": 0,
+            "partners_updated": set(),
+        }
+
+        for order in eligible_orders:
+            if order.refunded_order_ids:
+                continue
+            points = int(order.amount_total // 100)
+            if points <= 0:
+                continue
+
+            summary["orders_migrated"] += 1
+            summary["total_points_awarded"] += points
+            summary["partners_updated"].add(order.partner_id.id)
+
+            if not dry_run:
+                applied = order.partner_id._adjust_loyalty_points(points)
+                if applied > 0:
+                    History.create({
+                        "partner_id": order.partner_id.id,
+                        "pos_order_id": order.id,
+                        "points": applied,
+                        "transaction_type": "migration",
+                        "note": f"Historical migration for POS Order {order.name}",
+                        "company_id": order.company_id.id,
+                    })
+                    order.loyalty_points_earned = applied
+
+        summary["partners_updated"] = len(summary["partners_updated"])
+        _logger.info(
+            "Historical loyalty migration (dry_run=%s): scanned=%s, migrated=%s, points=%s, partners=%s",
+            summary["dry_run"],
+            summary["orders_scanned"],
+            summary["orders_migrated"],
+            summary["total_points_awarded"],
+            summary["partners_updated"],
+        )
+        return summary

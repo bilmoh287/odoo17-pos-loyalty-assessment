@@ -102,25 +102,20 @@ class PosOrder(models.Model):
                 continue
 
             partner = order.partner_id
-            if is_refund:
-                deducted = min(partner.loyalty_points, raw_points)
-                if deducted <= 0:
-                    continue
-                delta = -deducted
-                partner.loyalty_points = partner.loyalty_points - deducted
-            else:
-                delta = raw_points
-                partner.loyalty_points = partner.loyalty_points + raw_points
+            requested_delta = -raw_points if is_refund else raw_points
+            applied_delta = partner._adjust_loyalty_points(requested_delta)
+            if applied_delta == 0:
+                continue
 
             History.create({
                 "partner_id": partner.id,
                 "pos_order_id": order.id,
-                "points": delta,
+                "points": applied_delta,
                 "transaction_type": tx_type,
                 "note": f"POS Order {order.name}",
                 "company_id": order.company_id.id,
             })
-            order.loyalty_points_earned = delta
+            order.loyalty_points_earned = applied_delta
 
     @api.model
     def _process_order(self, order, draft, existing_order):

@@ -60,22 +60,12 @@ class LoyaltyApiController(http.Controller):
         if not partner:
             return self._error_response("not_found", f"Customer with id {partner_id} was not found.")
 
-        # Lock partner row inside the current transaction to prevent lost updates
-        # when concurrent sessions or API calls modify loyalty_points.
-        request.env.cr.execute(
-            "SELECT loyalty_points FROM res_partner WHERE id = %s FOR UPDATE",
-            (partner.id,),
-        )
-        row = request.env.cr.fetchone()
-        current_points = row[0] if row else 0
-        new_points = current_points + points
-
         # Authorized POS Managers may not hold base.group_partner_manager;
-        # sudo() is scoped strictly to updating loyalty_points after the group check above.
-        partner.sudo().write({"loyalty_points": new_points})
+        # _adjust_loyalty_points locks the row FOR UPDATE and scopes sudo() to loyalty_points.
+        applied = partner._adjust_loyalty_points(points)
         request.env["pos.loyalty.history"].create({
             "partner_id": partner.id,
-            "points": points,
+            "points": applied,
             "transaction_type": "bonus",
             "note": str(note or "External bonus points")[:255],
             "company_id": request.env.company.id,
