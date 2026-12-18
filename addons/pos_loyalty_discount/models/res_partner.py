@@ -37,6 +37,12 @@ class ResPartner(models.Model):
         default="bronze",
         help="Automatically computed from the customer's loyalty points.",
     )
+    loyalty_history_ids = fields.One2many(
+        comodel_name="pos.loyalty.history",
+        inverse_name="partner_id",
+        string="Loyalty History",
+        readonly=True,
+    )
 
     @api.model
     def _get_tier_for_points(self, points):

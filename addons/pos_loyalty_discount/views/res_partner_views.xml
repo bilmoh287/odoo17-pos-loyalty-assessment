@@ -16,6 +16,15 @@
                                    decoration-success="loyalty_tier == 'platinum'"/>
                         </group>
                     </group>
+                    <field name="loyalty_history_ids" readonly="1">
+                        <tree string="Loyalty Point History">
+                            <field name="create_date"/>
+                            <field name="transaction_type"/>
+                            <field name="points"/>
+                            <field name="pos_order_id"/>
+                            <field name="note"/>
+                        </tree>
+                    </field>
                 </page>
             </xpath>
         </field>

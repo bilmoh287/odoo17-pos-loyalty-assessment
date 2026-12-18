@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_discount_rule_comp_rule" model="ir.rule">
+        <field name="name">POS Discount Rule multi-company</field>
+        <field name="model_id" ref="model_pos_discount_rule"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="pos_loyalty_history_comp_rule" model="ir.rule">
+        <field name="name">POS Loyalty History multi-company</field>
+        <field name="model_id" ref="model_pos_loyalty_history"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

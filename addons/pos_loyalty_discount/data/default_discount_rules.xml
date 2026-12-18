@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="default_rule_bronze" model="pos.discount.rule">
+        <field name="name">Bronze Loyalty Discount</field>
+        <field name="loyalty_tier">bronze</field>
+        <field name="discount_percentage">2.0</field>
+        <field name="minimum_order_amount">500.0</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="default_rule_silver" model="pos.discount.rule">
+        <field name="name">Silver Loyalty Discount</field>
+        <field name="loyalty_tier">silver</field>
+        <field name="discount_percentage">5.0</field>
+        <field name="minimum_order_amount">200.0</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="default_rule_gold" model="pos.discount.rule">
+        <field name="name">Gold Loyalty Discount</field>
+        <field name="loyalty_tier">gold</field>
+        <field name="discount_percentage">10.0</field>
+        <field name="minimum_order_amount">100.0</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="default_rule_platinum" model="pos.discount.rule">
+        <field name="name">Platinum Loyalty Discount</field>
+        <field name="loyalty_tier">platinum</field>
+        <field name="discount_percentage">15.0</field>
+        <field name="minimum_order_amount">0.0</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

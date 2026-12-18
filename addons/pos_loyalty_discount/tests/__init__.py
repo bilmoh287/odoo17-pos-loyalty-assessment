@@ -1,2 +1,3 @@
 # -*- coding: utf-8 -*-
 from . import test_res_partner_loyalty
+from . import test_discount_rule_and_order

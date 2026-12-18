@@ -15,7 +15,12 @@ Custom Odoo 17 Point of Sale module implementing:
     "license": "LGPL-3",
     "depends": ["point_of_sale"],
     "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/default_discount_rules.xml",
         "views/res_partner_views.xml",
+        "views/pos_discount_rule_views.xml",
+        "views/pos_order_views.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [],
