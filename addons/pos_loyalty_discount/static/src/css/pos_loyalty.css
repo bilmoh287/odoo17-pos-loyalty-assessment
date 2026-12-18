@@ -1,0 +1,27 @@
+.loyalty-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.loyalty-badge-bronze {
+    background-color: #cd7f32;
+}
+
+.loyalty-badge-silver {
+    background-color: #6c757d;
+}
+
+.loyalty-badge-gold {
+    background-color: #d4a017;
+    color: #1f1f1f;
+}
+
+.loyalty-badge-platinum {
+    background-color: #0d6efd;
+}

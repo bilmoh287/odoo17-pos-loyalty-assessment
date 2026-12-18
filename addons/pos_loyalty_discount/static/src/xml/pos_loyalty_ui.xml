@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_loyalty_discount.ActionpadWidget" t-inherit="point_of_sale.ActionpadWidget" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('set-partner')]" position="after">
+            <button t-if="props.partner"
+                    class="button btn btn-light border-top rounded-0 py-1 px-2 d-flex justify-content-between align-items-center"
+                    t-on-click="onClickLoyaltyHistory">
+                <span t-attf-class="loyalty-badge {{partnerLoyaltyMeta.cssClass}}"
+                      t-esc="partnerLoyaltyMeta.label"/>
+                <span class="small text-muted">
+                    <t t-esc="props.partner.loyalty_points or 0"/> pts · History
+                </span>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="pos_loyalty_discount.OrderWidget" t-inherit="point_of_sale.OrderWidget" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('order-summary')]" position="inside">
+            <t t-set="loyalty" t-value="loyaltySummary"/>
+            <div t-if="loyalty" class="loyalty-order-summary fs-6 fw-normal text-muted mt-1 pt-1 border-top">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>
+                        Loyalty (<span t-attf-class="loyalty-badge {{loyalty.tierCssClass}}" t-esc="loyalty.tierLabel"/>)
+                    </span>
+                    <span class="text-success fw-bold" t-if="loyalty.discountPct">
+                        -<t t-esc="loyalty.discountPct"/>%
+                    </span>
+                    <span t-else="">No rule applied</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Points to Earn:</span>
+                    <span class="fw-bold text-primary">+<t t-esc="loyalty.expectedPoints"/> pts</span>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="pos_loyalty_discount.PartnerLine" t-inherit="point_of_sale.PartnerLine" t-inherit-mode="extension">
+        <xpath expr="//td[1]/b" position="after">
+            <span t-attf-class="loyalty-badge ms-2 {{partnerLoyaltyMeta.cssClass}}"
+                  t-esc="partnerLoyaltyMeta.label"/>
+        </xpath>
+    </t>
+</templates>

@@ -87,7 +87,7 @@ class TestDiscountRuleAndOrder(TransactionCase):
         if not product:
             self.skipTest("No POS product available in database")
 
-        session = self.env["pos.session"].create({
+        session = pos_config.current_session_id or self.env["pos.session"].create({
             "user_id": self.env.uid,
             "config_id": pos_config.id,
         })

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+ # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -85,4 +85,40 @@ class ResPartner(models.Model):
             "next_tier_label": False,
             "points_needed": 0,
             "next_threshold": False,
+        }
+
+    @api.model
+    def get_pos_loyalty_details(self, partner_id):
+        """Return loyalty status, next-tier progress, and recent history for POS popup."""
+        partner = self.browse(partner_id).exists()
+        if not partner:
+            return {"found": False, "history": []}
+
+        next_info = partner.get_next_tier_info()
+        history_records = self.env["pos.loyalty.history"].search(
+            [("partner_id", "=", partner.id)],
+            order="create_date desc, id desc",
+            limit=20,
+        )
+        labels = dict(LOYALTY_TIER_SELECTION)
+        return {
+            "found": True,
+            "partner_id": partner.id,
+            "partner_name": partner.name,
+            "loyalty_points": partner.loyalty_points,
+            "loyalty_tier": partner.loyalty_tier,
+            "loyalty_tier_label": labels.get(partner.loyalty_tier, partner.loyalty_tier),
+            "next_tier": next_info["next_tier"],
+            "next_tier_label": next_info["next_tier_label"],
+            "points_needed": next_info["points_needed"],
+            "history": [
+                {
+                    "id": rec.id,
+                    "create_date": fields.Datetime.to_string(rec.create_date),
+                    "transaction_type": rec.transaction_type,
+                    "points": rec.points,
+                    "note": rec.note or "",
+                }
+                for rec in history_records
+            ],
         }

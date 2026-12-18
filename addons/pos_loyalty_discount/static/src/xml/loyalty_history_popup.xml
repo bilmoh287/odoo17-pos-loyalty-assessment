@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_loyalty_discount.LoyaltyHistoryPopup">
+        <div class="popup loyalty-history-popup">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <t t-esc="props.title"/>
+                </h4>
+            </div>
+            <div class="modal-body text-start">
+                <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-100 rounded">
+                    <div>
+                        <div class="fw-bolder fs-5" t-esc="props.partnerName"/>
+                        <div class="text-muted">
+                            Current Points: <strong t-esc="props.loyaltyPoints"/> pts
+                        </div>
+                    </div>
+                    <span t-attf-class="loyalty-badge {{props.tierCssClass}}" t-esc="props.tierLabel"/>
+                </div>
+
+                <div class="alert alert-info py-2 mb-3">
+                    <t t-if="props.nextTierLabel">
+                        <strong><t t-esc="props.pointsNeeded"/></strong> points needed to reach
+                        <strong t-esc="props.nextTierLabel"/>
+                    </t>
+                    <t t-else="">
+                        Top loyalty tier (<strong>Platinum</strong>) reached!
+                    </t>
+                </div>
+
+                <div t-if="props.offlineWarning" class="alert alert-warning py-2 mb-2">
+                    Offline mode: showing cached loyalty summary; live point history requires server connection.
+                </div>
+
+                <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th class="text-end">Points</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="props.history.length">
+                                <t t-foreach="props.history" t-as="item" t-key="item.id">
+                                    <tr>
+                                        <td t-esc="item.create_date"/>
+                                        <td t-esc="item.transaction_type"/>
+                                        <td class="text-end fw-bold" t-esc="item.points"/>
+                                        <td t-esc="item.note"/>
+                                    </tr>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        No loyalty point transactions yet.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="footer footer-flex modal-footer">
+                <div class="button confirm btn btn-primary" t-on-click="confirm">
+                    <t t-esc="props.confirmText"/>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
